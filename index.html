@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Token Economics — Deloitte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --dl-green: #86BC25;
+    --dl-green-dark: #5a8a00;
+    --dl-green-light: #e8f3d0;
+    --dl-black: #1A1A1A;
+    --dl-gray: #63666A;
+    --dl-light: #F5F5F5;
+    --dl-white: #FFFFFF;
+    --dl-border: #D8D8D8;
+    --dl-accent: #009A44;
+    --dl-red: #D0021B;
+    --dl-amber: #E8A000;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #F5F5F5;
+    color: #1A1A1A;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  #nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: #1A1A1A;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    border-bottom: 3px solid var(--dl-green);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .nav-logo {
+    font-size: 22px; font-weight: 700; color: var(--dl-white);
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--dl-green); }
+  .nav-subtitle { font-size: 11px; color: #888; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 6px 14px; font-size: 12px; font-weight: 500;
+    color: #aaa; background: none; border: none; cursor: pointer;
+    border-radius: 4px; transition: all 0.2s; letter-spacing: 0.3px;
+  }
+  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-tab.active { color: #1A1A1A; background: var(--dl-green); }
+  .nav-right { font-size: 11px; color: #666; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; min-height: calc(100vh - 56px); padding-top: 56px; }
+  .section.active { display: block; }
+
+  /* ── HERO ── */
+  #hero-section {
+    background: #1A1A1A;
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 100vh; padding-top: 56px;
+  }
+  .hero-inner {
+    max-width: 1100px; margin: 0 auto; padding: 4rem 3rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .hero-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    color: var(--dl-green); text-transform: uppercase; margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-eyebrow::before { content: ''; width: 28px; height: 2px; background: var(--dl-green); }
+  .hero-title {
+    font-size: 52px; font-weight: 700; color: #fff;
+    line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 1.2rem;
+  }
+  .hero-title em { color: var(--dl-green); font-style: normal; }
+  .hero-body { font-size: 16px; color: #aaa; line-height: 1.7; margin-bottom: 2rem; max-width: 480px; }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--dl-green); color: #1A1A1A;
+    padding: 14px 28px; border-radius: 4px; font-weight: 600; font-size: 14px;
+    border: none; cursor: pointer; transition: all 0.2s;
+  }
+  .hero-cta:hover { background: #9dd42d; }
+  .hero-right { display: flex; flex-direction: column; gap: 16px; }
+  .hero-stat {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 1.2rem 1.5rem;
+    border-left: 3px solid var(--dl-green);
+  }
+  .hero-stat-num { font-size: 36px; font-weight: 700; color: var(--dl-green); letter-spacing: -1px; }
+  .hero-stat-label { font-size: 13px; color: #888; margin-top: 4px; }
+  .hero-agenda { margin-top: 2rem; }
+  .hero-agenda-title { font-size: 11px; color: #555; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+  .agenda-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .agenda-item:hover .agenda-label { color: var(--dl-green); }
+  .agenda-num { font-size: 11px; color: var(--dl-green); font-weight: 600; min-width: 20px; }
+  .agenda-label { font-size: 14px; color: #ccc; }
+  .agenda-arrow { margin-left: auto; font-size: 12px; color: #555; }
+
+  /* ── CONTENT LAYOUT ── */
+  .content-wrap { max-width: 1100px; margin: 0 auto; padding: 3rem 2.5rem; }
+  .section-header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--dl-border); }
+  .section-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    color: var(--dl-green); text-transform: uppercase; margin-bottom: 0.6rem;
+  }
+  .section-title { font-size: 32px; font-weight: 700; color: var(--dl-black); letter-spacing: -0.8px; }
+  .section-desc { font-size: 15px; color: var(--dl-gray); margin-top: 0.5rem; line-height: 1.6; }
+
+  /* ── DRIVER CARDS ── */
+  .drivers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 2rem; }
+  .driver-card {
+    background: #fff; border: 1px solid var(--dl-border); border-radius: 8px;
+    padding: 1.2rem 1.4rem; cursor: pointer; transition: all 0.2s;
+    border-top: 3px solid transparent;
+  }
+  .driver-card:hover, .driver-card.open {
+    border-top-color: var(--dl-green);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .driver-card.open { background: #fafff4; }
+  .driver-icon { font-size: 22px; margin-bottom: 10px; }
+  .driver-title { font-size: 14px; font-weight: 600; color: var(--dl-black); margin-bottom: 6px; }
+  .driver-cost {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 3px; margin-bottom: 8px;
+  }
+  .cost-high { background: #ffecec; color: #c0021a; }
+  .cost-med { background: #fff4e0; color: #a06800; }
+  .cost-low { background: var(--dl-green-light); color: var(--dl-green-dark); }
+  .driver-body { font-size: 13px; color: var(--dl-gray); line-height: 1.6; display: none; margin-top: 8px; }
+  .driver-card.open .driver-body { display: block; }
+  .driver-question {
+    margin-top: 10px; padding: 10px 12px;
+    background: #f0fae0; border-left: 3px solid var(--dl-green);
+    border-radius: 0 4px 4px 0; font-size: 12px; color: var(--dl-green-dark);
+    font-style: italic; display: none;
+  }
+  .driver-card.open .driver-question { display: block; }
+
+  /* ── LEVERS ── */
+  .levers-layout { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; }
+  .levers-menu { display: flex; flex-direction: column; gap: 4px; }
+  .lever-tab {
+    padding: 12px 16px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-weight: 500; color: var(--dl-gray);
+    background: none; border: 1px solid transparent;
+    text-align: left; transition: all 0.2s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .lever-tab:hover { background: #f0f0f0; color: var(--dl-black); }
+  .lever-tab.active { background: #1A1A1A; color: #fff; border-color: #1A1A1A; }
+  .lever-tab.active .lever-tab-icon { color: var(--dl-green); }
+  .lever-tab-icon { font-size: 16px; }
+  .lever-panel { display: none; }
+  .lever-panel.active { display: block; }
+  .lever-panel-title { font-size: 22px; font-weight: 700; color: var(--dl-black); margin-bottom: 0.5rem; }
+  .lever-panel-sub { font-size: 14px; color: var(--dl-gray); margin-bottom: 1.5rem; line-height: 1.6; }
+  .lever-principle {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: #1A1A1A; color: #fff; border-radius: 8px; padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .lever-principle-icon { color: var(--dl-green); font-size: 20px; margin-top: 2px; }
+  .lever-principle-text { font-size: 14px; line-height: 1.5; }
+  .lever-principle-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .tactics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tactic-card {
+    background: #fff; border: 1px solid var(--dl-border); border-radius: 8px;
+    padding: 1rem 1.2rem;
+  }
+  .tactic-title { font-size: 13px; font-weight: 600; color: var(--dl-black); margin-bottom: 4px; }
+  .tactic-body { font-size: 12px; color: var(--dl-gray); line-height: 1.5; }
+  .model-tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .model-tier {
+    border-radius: 8px; padding: 1.2rem;
+    text-align: center;
+  }
+  .model-tier.small { background: var(--dl-green-light); border: 1px solid #c8e89a; }
+  .model-tier.mid { background: #fff4e0; border: 1px solid #fad88a; }
+  .model-tier.frontier { background: #f0f0f0; border: 1px solid #ccc; }
+  .model-tier-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+  .model-tier.small .model-tier-label { color: var(--dl-green-dark); }
+  .model-tier.mid .model-tier-label { color: #a06800; }
+  .model-tier.frontier .model-tier-label { color: #444; }
+  .model-tier-items { list-style: none; }
+  .model-tier-items li { font-size: 12px; color: var(--dl-gray); padding: 3px 0; }
+
+  /* ── SIMULATOR ── */
+  #sim-section { background: #fff; }
+  .sim-wrap { max-width: 1100px; margin: 0 auto; padding: 3rem 2.5rem; }
+  .sim-grid { display: grid; grid-template-columns: 380px 1fr; gap: 2.5rem; }
+  .sim-controls { background: #f8f8f8; border-radius: 12px; padding: 1.5rem; border: 1px solid var(--dl-border); }
+  .sim-control-group { margin-bottom: 1.5rem; }
+  .sim-label { font-size: 12px; font-weight: 600; color: var(--dl-gray); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .sim-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .sim-row-label { font-size: 13px; color: var(--dl-black); }
+  .sim-val { font-size: 13px; font-weight: 600; color: var(--dl-green-dark); min-width: 60px; text-align: right; }
+  input[type=range] {
+    width: 100%; height: 4px; accent-color: var(--dl-green); margin-bottom: 4px;
+  }
+  .sim-output { }
+  .sim-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .sim-card {
+    border-radius: 8px; padding: 1.2rem 1.4rem;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sim-card.baseline { background: #fff; border: 1px solid var(--dl-border); }
+  .sim-card.optimized { background: #1A1A1A; border: 1px solid #333; }
+  .sim-card-label { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+  .sim-card.baseline .sim-card-label { color: var(--dl-gray); }
+  .sim-card.optimized .sim-card-label { color: var(--dl-green); }
+  .sim-card-num { font-size: 30px; font-weight: 700; letter-spacing: -1px; }
+  .sim-card.baseline .sim-card-num { color: var(--dl-black); }
+  .sim-card.optimized .sim-card-num { color: #fff; }
+  .sim-card-sub { font-size: 12px; margin-top: 4px; }
+  .sim-card.baseline .sim-card-sub { color: var(--dl-gray); }
+  .sim-card.optimized .sim-card-sub { color: #888; }
+  .sim-savings {
+    background: var(--dl-green); border-radius: 8px; padding: 1.2rem 1.4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .sim-savings-label { font-size: 13px; font-weight: 600; color: #1A1A1A; }
+  .sim-savings-num { font-size: 28px; font-weight: 700; color: #1A1A1A; letter-spacing: -0.5px; }
+  .sim-chart-wrap { position: relative; height: 220px; margin-bottom: 1rem; }
+  .sim-breakdown { margin-top: 1rem; }
+  .breakdown-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px;
+  }
+  .breakdown-label { flex: 1; color: var(--dl-gray); }
+  .breakdown-bar-wrap { width: 160px; height: 6px; background: #f0f0f0; border-radius: 3px; position: relative; overflow: hidden; }
+  .breakdown-bar { height: 100%; background: var(--dl-green); border-radius: 3px; }
+  .breakdown-pct { font-size: 12px; font-weight: 600; color: var(--dl-green-dark); min-width: 36px; text-align: right; }
+
+  /* ── GOVERNANCE ── */
+  .gov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .gov-card {
+    background: #fff; border: 1px solid var(--dl-border); border-radius: 8px;
+    padding: 1.4rem; transition: all 0.2s;
+  }
+  .gov-card:hover { border-color: var(--dl-green); }
+  .gov-icon { font-size: 24px; margin-bottom: 10px; }
+  .gov-title { font-size: 16px; font-weight: 700; color: var(--dl-black); margin-bottom: 6px; }
+  .gov-body { font-size: 13px; color: var(--dl-gray); line-height: 1.6; margin-bottom: 12px; }
+  .gov-list { list-style: none; }
+  .gov-list li {
+    font-size: 13px; color: var(--dl-gray); padding: 4px 0;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .gov-list li::before { content: '—'; color: var(--dl-green); font-weight: 700; flex-shrink: 0; }
+  .maturity-wrap { margin-top: 2.5rem; }
+  .maturity-title { font-size: 18px; font-weight: 700; color: var(--dl-black); margin-bottom: 1rem; }
+  .maturity-stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .maturity-stage { padding: 1.2rem 1rem; border-top: 4px solid #e0e0e0; }
+  .maturity-stage.s1 { border-top-color: #ccc; }
+  .maturity-stage.s2 { border-top-color: var(--dl-amber); }
+  .maturity-stage.s3 { border-top-color: #4AAFFF; }
+  .maturity-stage.s4 { border-top-color: var(--dl-green); }
+  .maturity-stage-num { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #aaa; margin-bottom: 4px; }
+  .maturity-stage-name { font-size: 15px; font-weight: 700; color: var(--dl-black); margin-bottom: 6px; }
+  .maturity-stage-body { font-size: 12px; color: var(--dl-gray); line-height: 1.5; }
+
+  /* ── CLOSING ── */
+  #closing-section { background: #1A1A1A; }
+  .closing-wrap { max-width: 900px; margin: 0 auto; padding: 5rem 3rem; text-align: center; }
+  .closing-quote {
+    font-size: 32px; font-weight: 700; color: #fff; letter-spacing: -0.5px;
+    line-height: 1.3; margin-bottom: 1.5rem;
+  }
+  .closing-quote em { color: var(--dl-green); font-style: normal; }
+  .closing-sub { font-size: 15px; color: #888; margin-bottom: 3rem; line-height: 1.7; }
+  .closing-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+  .closing-pillar {
+    background: rgba(255,255,255,0.04); border-radius: 8px;
+    padding: 1.4rem; border: 1px solid rgba(255,255,255,0.08);
+    text-align: left;
+  }
+  .cp-num { font-size: 28px; font-weight: 700; color: var(--dl-green); letter-spacing: -1px; }
+  .cp-label { font-size: 13px; color: #aaa; margin-top: 4px; }
+  .closing-brand { font-size: 13px; color: #555; margin-top: 2rem; }
+
+  /* ── FOOTER NAV ARROWS ── */
+  .section-nav {
+    position: fixed; bottom: 24px; right: 24px; z-index: 99;
+    display: flex; gap: 8px;
+  }
+  .s-nav-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #1A1A1A; border: 1px solid #333;
+    color: #aaa; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .s-nav-btn:hover { background: var(--dl-green); color: #1A1A1A; border-color: var(--dl-green); }
+  .progress-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #555; cursor: pointer; transition: all 0.2s;
+  }
+  .progress-dot.active { background: var(--dl-green); }
+  .dot-wrap { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 99; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-brand">
+    <div>
+      <div class="nav-logo">Deloitte<span>.</span></div>
+    </div>
+    <div style="width:1px;height:28px;background:#333;margin:0 12px;"></div>
+    <div class="nav-subtitle">Token Economics for Enterprise AI</div>
+  </div>
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" onclick="goTo(0)">Overview</button>
+    <button class="nav-tab" onclick="goTo(1)">Cost Drivers</button>
+    <button class="nav-tab" onclick="goTo(2)">Levers</button>
+    <button class="nav-tab" onclick="goTo(3)">Simulator</button>
+    <button class="nav-tab" onclick="goTo(4)">Governance</button>
+    <button class="nav-tab" onclick="goTo(5)">Closing</button>
+  </div>
+  <div class="nav-right">Unilever Leadership Briefing · 2025</div>
+</nav>
+
+<!-- DOTS -->
+<div class="dot-wrap" id="dotWrap">
+  <div class="progress-dot active" onclick="goTo(0)"></div>
+  <div class="progress-dot" onclick="goTo(1)"></div>
+  <div class="progress-dot" onclick="goTo(2)"></div>
+  <div class="progress-dot" onclick="goTo(3)"></div>
+  <div class="progress-dot" onclick="goTo(4)"></div>
+  <div class="progress-dot" onclick="goTo(5)"></div>
+</div>
+
+<!-- ARROW NAV -->
+<div class="section-nav">
+  <button class="s-nav-btn" onclick="goTo(current-1)" id="prevBtn">&#8592;</button>
+  <button class="s-nav-btn" onclick="goTo(current+1)" id="nextBtn">&#8594;</button>
+</div>
+
+<!-- ══ SECTION 0: HERO ══ -->
+<div class="section active" id="s0">
+  <div id="hero-section">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">Enterprise AI Economics</div>
+        <div class="hero-title">Token Cost<br>Is a Strategy<br><em>Problem.</em></div>
+        <div class="hero-body">
+          As AI scales across Unilever's global operations, token consumption becomes one of the largest levers of operating efficiency — and competitive advantage.
+        </div>
+        <button class="hero-cta" onclick="goTo(1)">Explore the Framework &nbsp;&#8594;</button>
+        <div class="hero-agenda">
+          <div class="hero-agenda-title">Agenda</div>
+          <div class="agenda-item" onclick="goTo(1)">
+            <div class="agenda-num">01</div>
+            <div class="agenda-label">What drives token consumption</div>
+            <div class="agenda-arrow">→</div>
+          </div>
+          <div class="agenda-item" onclick="goTo(2)">
+            <div class="agenda-num">02</div>
+            <div class="agenda-label">Strategic optimization levers</div>
+            <div class="agenda-arrow">→</div>
+          </div>
+          <div class="agenda-item" onclick="goTo(3)">
+            <div class="agenda-num">03</div>
+            <div class="agenda-label">Live cost simulator</div>
+            <div class="agenda-arrow">→</div>
+          </div>
+          <div class="agenda-item" onclick="goTo(4)">
+            <div class="agenda-num">04</div>
+            <div class="agenda-label">Governance & maturity roadmap</div>
+            <div class="agenda-arrow">→</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-stat">
+          <div class="hero-stat-num">30–60%</div>
+          <div class="hero-stat-label">Potential reduction in AI operating costs through proactive token governance</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">4×</div>
+          <div class="hero-stat-label">Average cost differential between frontier and small model execution on routine tasks</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">60%+</div>
+          <div class="hero-stat-label">Of enterprise token spend traceable to 3 avoidable architectural decisions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 1: COST DRIVERS ══ -->
+<div class="section" id="s1">
+  <div class="content-wrap">
+    <div class="section-header">
+      <div class="section-eyebrow">01 — Cost Drivers</div>
+      <div class="section-title">What is driving your token bill?</div>
+      <div class="section-desc">Token consumption is not random. It is the output of six measurable, manageable decisions. Click each driver to explore.</div>
+    </div>
+    <div class="drivers-grid" id="driversGrid">
+
+      <div class="driver-card" onclick="toggleDriver(this)">
+        <div class="driver-icon">🧠</div>
+        <div class="driver-title">Model Overmatch</div>
+        <span class="driver-cost cost-high">High cost impact</span>
+        <div class="driver-body">Using frontier models (GPT-4, Claude Opus, Gemini Ultra) for tasks that a smaller model handles equally well — like classification, FAQ responses, or structured data extraction — is the single most common source of avoidable spend.</div>
+        <div class="driver-question">"Are we using premium intelligence only where premium intelligence is required?"</div>
+      </div>
+
+      <div class="driver-card" onclick="toggleDriver(this)">
+        <div class="driver-icon">🔁</div>
+        <div class="driver-title">Rework & Iteration</div>
+        <span class="driver-cost cost-high">High cost impact</span>
+        <div class="driver-body">Every "try again" or clarification loop multiplies token consumption. Poor first-pass accuracy — often caused by vague prompts or misaligned system instructions — forces users to regenerate responses, doubling or tripling actual spend.</div>
+        <div class="driver-question">"How often are users asking the system to try again?"</div>
+      </div>
+
+      <div class="driver-card" onclick="toggleDriver(this)">
+        <div class="driver-icon">📝</div>
+        <div class="driver-title">Prompt Engineering Quality</div>
+        <span class="driver-cost cost-high">High cost impact</span>
+        <div class="driver-body">Excessively long system prompts, redundant instructions, over-fetched retrieval context, and poor knowledge architecture all inflate every single interaction across every single user. One bloated system prompt × one million queries = significant cost.</div>
+        <div class="driver-question">"Are our AI systems optimized for precision or convenience?"</div>
+      </div>
+
+      <div class="driver-card" onclick="toggleDriver(this)">
+        <div class="driver-icon">📈</div>
+        <div class="driver-title">Enterprise Scale Effects</div>
+        <span class="driver-cost cost-med">Medium cost impact</span>
+        <div class="driver-body">Small inefficiencies become significant at scale. An extra 200 tokens per interaction is trivial per user. At 50,000 daily interactions across Unilever's global workforce, that is 10M excess tokens per day — a material cost with zero value delivered.</div>
+        <div class="driver-question">"Do we understand token consumption patterns by business function?"</div>
+      </div>
+
+      <div class="driver-card" onclick="toggleDriver(this)">
+        <div class="driver-icon">🔬</div>
+        <div class="driver-title">Experimentation Without Fencing</div>
+        <span class="driver-cost cost-med">Medium cost impact</span>
+        <div class="driver-body">Ideation, prototyping, and discovery phases consume high token volumes before any value is realized. Without separating experimentation costs from production costs, leadership cannot accurately assess ROI or identify runaway spend.</div>
+        <div class="driver-question">"Have we separated experimentation costs from production costs?"</div>
+      </div>
+
+      <div class="driver-card" onclick="toggleDriver(this)">
+        <div class="driver-icon">👤</div>
+        <div class="driver-title">User Behavior & Governance</div>
+        <span class="driver-cost cost-low">Addressable through policy</span>
+        <div class="driver-body">Unstructured prompting, excessive context sharing, lack of usage guardrails, and unrestricted access to premium models all drive consumption without proportional value. Behavioral change through literacy programs and governance delivers outsized returns.</div>
+        <div class="driver-question">"Are we measuring value generated per token consumed?"</div>
+      </div>
+
+    </div>
+
+    <div style="background:#1A1A1A;border-radius:8px;padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="font-size:11px;color:#86BC25;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:6px;">Key Insight</div>
+        <div style="font-size:16px;font-weight:600;color:#fff;">The cheapest token is the one that never needs to be consumed.</div>
+        <div style="font-size:13px;color:#888;margin-top:4px;">Optimization begins before the first API call — in problem scoping and architectural decisions.</div>
+      </div>
+      <button style="background:var(--dl-green);color:#1A1A1A;border:none;padding:10px 20px;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;" onclick="goTo(2)">See Optimization Levers →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: LEVERS ══ -->
+<div class="section" id="s2">
+  <div class="content-wrap">
+    <div class="section-header">
+      <div class="section-eyebrow">02 — Strategic Levers</div>
+      <div class="section-title">Seven levers to optimize token economics</div>
+      <div class="section-desc">Select a lever to explore implementation principles and tactics.</div>
+    </div>
+    <div class="levers-layout">
+      <div class="levers-menu" id="leversMenu">
+        <button class="lever-tab active" onclick="setLever(0,this)"><span class="lever-tab-icon">🎯</span> Model Selection</button>
+        <button class="lever-tab" onclick="setLever(1,this)"><span class="lever-tab-icon">🔀</span> Query Routing</button>
+        <button class="lever-tab" onclick="setLever(2,this)"><span class="lever-tab-icon">💾</span> Caching</button>
+        <button class="lever-tab" onclick="setLever(3,this)"><span class="lever-tab-icon">🪟</span> Context Management</button>
+        <button class="lever-tab" onclick="setLever(4,this)"><span class="lever-tab-icon">🔍</span> Retrieval Quality</button>
+        <button class="lever-tab" onclick="setLever(5,this)"><span class="lever-tab-icon">⚙️</span> Batch Processing</button>
+        <button class="lever-tab" onclick="setLever(6,this)"><span class="lever-tab-icon">📊</span> Usage Analytics</button>
+      </div>
+      <div id="leverPanels">
+
+        <div class="lever-panel active" id="lp0">
+          <div class="lever-panel-title">Intelligent Model Selection</div>
+          <div class="lever-panel-sub">Not every task requires the most capable model. Establishing a model hierarchy — and routing tasks to the right tier — is the highest-leverage architectural decision available to enterprise AI teams.</div>
+          <div class="lever-principle"><div class="lever-principle-icon">◆</div><div><div class="lever-principle-label">Design Principle</div><div class="lever-principle-text">Match intelligence to business need. Reserve frontier models for genuinely complex, high-stakes tasks.</div></div></div>
+          <div class="model-tier-grid">
+            <div class="model-tier small">
+              <div class="model-tier-label">Small Models</div>
+              <ul class="model-tier-items"><li>Classification</li><li>FAQ responses</li><li>Summarization</li><li>Structured extraction</li><li>Sentiment tagging</li></ul>
+            </div>
+            <div class="model-tier mid">
+              <div class="model-tier-label">Mid-Tier Models</div>
+              <ul class="model-tier-items"><li>Business analysis</li><li>Content generation</li><li>Workflow automation</li><li>Report drafting</li><li>Data interpretation</li></ul>
+            </div>
+            <div class="model-tier frontier">
+              <div class="model-tier-label">Frontier Models</div>
+              <ul class="model-tier-items"><li>Complex reasoning</li><li>Strategic decisions</li><li>Multi-step planning</li><li>Advanced coding</li><li>Agentic workflows</li></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="lever-panel" id="lp1">
+          <div class="lever-panel-title">Query Routing & Deflection</div>
+          <div class="lever-panel-sub">Not every user request should reach the most expensive model. An intelligent routing layer evaluates query complexity and directs traffic to the most cost-appropriate model — transparently, in real time.</div>
+          <div class="lever-principle"><div class="lever-principle-icon">◆</div><div><div class="lever-principle-label">Design Principle</div><div class="lever-principle-text">Escalate complexity — not every query. A routing layer that saves 60% of requests from hitting frontier models can halve enterprise AI costs.</div></div></div>
+          <div class="tactics-grid">
+            <div class="tactic-card"><div class="tactic-title">Complexity classifier</div><div class="tactic-body">A lightweight model evaluates incoming queries and assigns a complexity score, routing simple requests to small models before they ever reach a premium endpoint.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Intent-based routing</div><div class="tactic-body">Business function or task intent (FAQ vs. analysis vs. planning) determines model tier, independent of how the user phrases the query.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Cache-first architecture</div><div class="tactic-body">Before routing to any model, check whether a semantically similar query has already been answered. Cache hits eliminate token consumption entirely.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Escalation pathways</div><div class="tactic-body">Allow smaller models to "escalate" to more capable models when they detect a query is beyond their confidence threshold — preserving quality without overspending by default.</div></div>
+          </div>
+        </div>
+
+        <div class="lever-panel" id="lp2">
+          <div class="lever-panel-title">Multi-Layer Caching</div>
+          <div class="lever-panel-sub">If the organization has already paid for an answer, it should never pay for it again. Caching at multiple layers — semantic, prompt, and application — is one of the highest-ROI engineering investments in AI systems.</div>
+          <div class="lever-principle"><div class="lever-principle-icon">◆</div><div><div class="lever-principle-label">Design Principle</div><div class="lever-principle-text">Pay for computation once. Reuse it everywhere it applies — across users, sessions, and time.</div></div></div>
+          <div class="tactics-grid">
+            <div class="tactic-card"><div class="tactic-title">Semantic caching</div><div class="tactic-body">Match new queries against a vector database of prior responses. Semantically similar questions return cached answers — no model call needed.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Prompt caching</div><div class="tactic-body">Cache reusable system prompt prefixes (company context, instructions, persona) so repeated initialization cost is amortized rather than charged per call.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Tool & API response cache</div><div class="tactic-body">Cache the outputs of tool calls, retrieval results, and external API responses within a session or time window to avoid redundant computation.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Intermediate computation cache</div><div class="tactic-body">For multi-step agentic workflows, cache intermediate reasoning steps and partial outputs so re-runs don't start from zero.</div></div>
+          </div>
+        </div>
+
+        <div class="lever-panel" id="lp3">
+          <div class="lever-panel-title">Context Window Management</div>
+          <div class="lever-panel-sub">Context is the most expensive resource in modern AI systems. Under-provision it and you get repeated reasoning and poor answers. Over-provision it and you pay for tokens that dilute rather than improve output quality.</div>
+          <div class="lever-principle"><div class="lever-principle-icon">◆</div><div><div class="lever-principle-label">Design Principle</div><div class="lever-principle-text">Provide sufficient context — not maximum context. The goal is precision, not comprehensiveness.</div></div></div>
+          <div class="tactics-grid">
+            <div class="tactic-card"><div class="tactic-title">Progressive disclosure</div><div class="tactic-body">Reveal context to the model in layers as needed — start with a summary, retrieve detail only when the model signals it is necessary for the current task.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Context compression</div><div class="tactic-body">Summarize conversation history rather than forwarding full transcripts. A 5,000-token history compressed to a 400-token summary loses little signal and reduces cost significantly.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Structured context schemas</div><div class="tactic-body">Define what information belongs in the context window for each task type. Eliminate free-form, uncontrolled context growth through architecture, not user discipline.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Role-aware context</div><div class="tactic-body">Personalized systems that understand user roles and domain vocabulary reduce the need to re-explain business context in every interaction.</div></div>
+          </div>
+        </div>
+
+        <div class="lever-panel" id="lp4">
+          <div class="lever-panel-title">Retrieval Quality Optimization</div>
+          <div class="lever-panel-sub">Retrieval quality directly determines token consumption. Poor retrieval forces the model to reason through irrelevant content — or worse, hallucinate. Better retrieval reduces both cost and error simultaneously.</div>
+          <div class="lever-principle"><div class="lever-principle-icon">◆</div><div><div class="lever-principle-label">Design Principle</div><div class="lever-principle-text">Retrieve fewer but more relevant pieces of information. Quality over volume.</div></div></div>
+          <div class="tactics-grid">
+            <div class="tactic-card"><div class="tactic-title">Chunking strategy</div><div class="tactic-body">Design document chunks around semantic units — not arbitrary character limits. A well-chunked knowledge base retrieves the right paragraph, not the surrounding noise.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Metadata filtering</div><div class="tactic-body">Pre-filter retrieval candidates using structured metadata (business unit, product category, date) before semantic ranking, dramatically reducing the context payload passed to the model.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Re-ranking pipelines</div><div class="tactic-body">Apply a lightweight re-ranker to retrieved candidates before passing to the LLM. The top 2 high-precision results outperform 10 medium-relevance results — at a fraction of the token cost.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Tool-first architectures</div><div class="tactic-body">AI should not reason about information that can be deterministically retrieved. Use APIs, calculators, and databases first — the model should receive answers, not raw data to analyze.</div></div>
+          </div>
+        </div>
+
+        <div class="lever-panel" id="lp5">
+          <div class="lever-panel-title">Batch Processing</div>
+          <div class="lever-panel-sub">Many enterprise workloads do not require real-time AI. Running non-urgent tasks in batch mode — rather than synchronous, on-demand inference — significantly reduces operating costs with no impact on output quality.</div>
+          <div class="lever-principle"><div class="lever-principle-icon">◆</div><div><div class="lever-principle-label">Design Principle</div><div class="lever-principle-text">Reserve real-time AI for real-time business needs. Everything else is a scheduling decision.</div></div></div>
+          <div class="tactics-grid">
+            <div class="tactic-card"><div class="tactic-title">Identify batch-eligible workloads</div><div class="tactic-body">Reporting, data enrichment, content generation, classification, and document processing are all candidates for batch execution with no user experience impact.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Off-peak scheduling</div><div class="tactic-body">Many AI providers offer reduced rates for asynchronous or off-peak batch inference. Scheduling non-urgent jobs during low-traffic windows delivers 20–50% cost reduction on eligible workloads.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Queue-based architecture</div><div class="tactic-body">Decouple submission from execution. Users submit tasks; execution happens asynchronously when cost conditions are optimal — results are returned when ready.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Deduplicate before batch</div><div class="tactic-body">Before executing a batch job, identify duplicate or near-duplicate inputs. Processing unique inputs once and mapping results back reduces batch size and cost proportionally.</div></div>
+          </div>
+        </div>
+
+        <div class="lever-panel" id="lp6">
+          <div class="lever-panel-title">Usage Analytics & Continuous Optimization</div>
+          <div class="lever-panel-sub">Optimization does not end at deployment. The most efficient AI programs treat token consumption as a continuous improvement metric — tracked, attributed, and acted upon.</div>
+          <div class="lever-principle"><div class="lever-principle-icon">◆</div><div><div class="lever-principle-label">Design Principle</div><div class="lever-principle-text">What is measured can be optimized. Token spend without attribution is unmanageable spend.</div></div></div>
+          <div class="tactics-grid">
+            <div class="tactic-card"><div class="tactic-title">Function-level attribution</div><div class="tactic-body">Track token consumption by business unit, application, and workflow — not just in aggregate. The most expensive workflows are rarely the ones leaders expect.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Value-per-token metric</div><div class="tactic-body">Establish a north-star metric of business value generated per token consumed. This reframes the conversation from cost control to value optimization.</div></div>
+            <div class="tactic-card"><div class="tactic-title">Routing effectiveness review</div><div class="tactic-body">Regularly audit whether queries routed to mid-tier and frontier models actually required that level of capability. Drift in routing logic is common and costly.</div></div>
+            <div class="tactic-card"><div class="tactic-title">User adoption patterns</div><div class="tactic-body">Identify power users and use-case clusters from token data. High-consumption users often reveal unmet needs — or unmanaged inefficiencies worth addressing at the platform level.</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: SIMULATOR ══ -->
+<div class="section" id="s3">
+  <div class="sim-wrap">
+    <div class="section-header">
+      <div class="section-eyebrow">03 — Cost Simulator</div>
+      <div class="section-title">Model the impact on Unilever's AI spend</div>
+      <div class="section-desc">Adjust the parameters below to see how architectural and governance decisions translate into real cost outcomes.</div>
+    </div>
+    <div class="sim-grid">
+      <div class="sim-controls">
+        <div style="font-size:15px;font-weight:700;color:var(--dl-black);margin-bottom:1.2rem;">Configure your scenario</div>
+
+        <div class="sim-control-group">
+          <div class="sim-label">Scale</div>
+          <div class="sim-row"><div class="sim-row-label">Daily AI interactions</div><div class="sim-val" id="v-interactions">50,000</div></div>
+          <input type="range" min="5000" max="500000" step="5000" value="50000" id="r-interactions" oninput="updateSim()">
+          <div class="sim-row"><div class="sim-row-label">Avg tokens per interaction</div><div class="sim-val" id="v-tokens">2,000</div></div>
+          <input type="range" min="500" max="10000" step="100" value="2000" id="r-tokens" oninput="updateSim()">
+        </div>
+
+        <div class="sim-control-group">
+          <div class="sim-label">Optimization Adoption</div>
+          <div class="sim-row"><div class="sim-row-label">Smart model routing</div><div class="sim-val" id="v-routing">60%</div></div>
+          <input type="range" min="0" max="95" step="5" value="60" id="r-routing" oninput="updateSim()">
+          <div class="sim-row"><div class="sim-row-label">Cache hit rate</div><div class="sim-val" id="v-cache">30%</div></div>
+          <input type="range" min="0" max="80" step="5" value="30" id="r-cache" oninput="updateSim()">
+          <div class="sim-row"><div class="sim-row-label">Prompt optimization</div><div class="sim-val" id="v-prompt">40%</div></div>
+          <input type="range" min="0" max="60" step="5" value="40" id="r-prompt" oninput="updateSim()">
+          <div class="sim-row"><div class="sim-row-label">Batch-eligible workloads</div><div class="sim-val" id="v-batch">25%</div></div>
+          <input type="range" min="0" max="70" step="5" value="25" id="r-batch" oninput="updateSim()">
+        </div>
+
+        <div class="sim-control-group">
+          <div class="sim-label">Cost Assumption (per 1M tokens)</div>
+          <div class="sim-row"><div class="sim-row-label">Frontier model rate</div><div class="sim-val" id="v-rate">$15</div></div>
+          <input type="range" min="5" max="60" step="5" value="15" id="r-rate" oninput="updateSim()">
+        </div>
+      </div>
+
+      <div class="sim-output">
+        <div class="sim-summary">
+          <div class="sim-card baseline">
+            <div class="sim-card-label">Baseline — Unoptimized</div>
+            <div class="sim-card-num" id="out-baseline">$0</div>
+            <div class="sim-card-sub" id="out-baseline-ann">Annual cost</div>
+          </div>
+          <div class="sim-card optimized">
+            <div class="sim-card-label">Optimized — With Levers</div>
+            <div class="sim-card-num" id="out-optimized">$0</div>
+            <div class="sim-card-sub" id="out-optimized-ann">Annual cost</div>
+          </div>
+        </div>
+        <div class="sim-savings">
+          <div>
+            <div class="sim-savings-label">Annual savings opportunity</div>
+            <div style="font-size:12px;color:#3a6e00;margin-top:2px;" id="out-pct">— % reduction</div>
+          </div>
+          <div class="sim-savings-num" id="out-savings">$0</div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:12px;color:var(--dl-gray);">
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#E8E8E8;display:inline-block;"></span>Baseline</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#86BC25;display:inline-block;"></span>Optimized</span>
+          </div>
+        </div>
+        <div class="sim-chart-wrap">
+          <canvas id="simChart" role="img" aria-label="Bar chart comparing baseline versus optimized monthly token costs">Cost comparison chart.</canvas>
+        </div>
+        <div class="sim-breakdown">
+          <div style="font-size:13px;font-weight:600;color:var(--dl-black);margin-bottom:8px;">Savings breakdown by lever</div>
+          <div class="breakdown-row"><div class="breakdown-label">Model routing optimization</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" id="bar-routing" style="width:60%"></div></div><div class="breakdown-pct" id="pct-routing">–</div></div>
+          <div class="breakdown-row"><div class="breakdown-label">Cache deflection</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" id="bar-cache" style="width:30%"></div></div><div class="breakdown-pct" id="pct-cache">–</div></div>
+          <div class="breakdown-row"><div class="breakdown-label">Prompt token reduction</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" id="bar-prompt" style="width:40%"></div></div><div class="breakdown-pct" id="pct-prompt">–</div></div>
+          <div class="breakdown-row"><div class="breakdown-label">Batch processing discount</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" id="bar-batch" style="width:25%"></div></div><div class="breakdown-pct" id="pct-batch">–</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: GOVERNANCE ══ -->
+<div class="section" id="s4">
+  <div class="content-wrap">
+    <div class="section-header">
+      <div class="section-eyebrow">04 — Governance</div>
+      <div class="section-title">Treating tokens as an enterprise resource</div>
+      <div class="section-desc">Long-term optimization requires organizational discipline. Technology alone is insufficient — governance structures ensure efficiency compounds over time.</div>
+    </div>
+    <div class="gov-grid">
+      <div class="gov-card">
+        <div class="gov-icon">🔐</div>
+        <div class="gov-title">Access & Quota Controls</div>
+        <div class="gov-body">Role-based access to AI capabilities ensures users interact with the appropriate model tier for their function. Quota mechanisms prevent runaway spend while preserving user autonomy.</div>
+        <ul class="gov-list">
+          <li>Role-based model access tiers</li>
+          <li>Business-unit consumption quotas</li>
+          <li>Approval workflows for high-cost workloads</li>
+          <li>Real-time usage dashboards for budget owners</li>
+        </ul>
+      </div>
+      <div class="gov-card">
+        <div class="gov-icon">💸</div>
+        <div class="gov-title">Cost Attribution & Showback</div>
+        <div class="gov-body">Token costs attributed to business units create the organizational incentive to optimize. When the cost of AI consumption is visible to those who control it, behavior changes at scale.</div>
+        <ul class="gov-list">
+          <li>Function-level cost attribution</li>
+          <li>Monthly showback reporting to P&L owners</li>
+          <li>Value-per-token KPI by business unit</li>
+          <li>Experimentation vs. production cost separation</li>
+        </ul>
+      </div>
+      <div class="gov-card">
+        <div class="gov-icon">📚</div>
+        <div class="gov-title">AI Literacy Programs</div>
+        <div class="gov-body">The most cost-efficient AI user is an informed AI user. Organizations with structured AI literacy programs consistently achieve better value per token across all functions and levels.</div>
+        <ul class="gov-list">
+          <li>Effective prompting standards by function</li>
+          <li>Cost-conscious interaction guidelines</li>
+          <li>Approved use-case libraries per role</li>
+          <li>Quarterly AI effectiveness reviews</li>
+        </ul>
+      </div>
+      <div class="gov-card">
+        <div class="gov-icon">📐</div>
+        <div class="gov-title">Architecture Standards</div>
+        <div class="gov-body">Governance at the engineering layer prevents technical debt from accumulating. Standardized prompt templates, retrieval architectures, and model selection criteria ensure optimization scales with adoption.</div>
+        <ul class="gov-list">
+          <li>Approved model tiers by use-case class</li>
+          <li>Prompt template library and review process</li>
+          <li>RAG architecture standards and chunking guidance</li>
+          <li>Mandatory caching requirements for production workloads</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="maturity-wrap">
+      <div class="maturity-title">Token governance maturity model</div>
+      <div class="maturity-stages">
+        <div class="maturity-stage s1">
+          <div class="maturity-stage-num">Stage 1</div>
+          <div class="maturity-stage-name">Unmanaged</div>
+          <div class="maturity-stage-body">No attribution. All models available to all users. Cost is a surprise at month-end. Optimization is ad hoc.</div>
+        </div>
+        <div class="maturity-stage s2">
+          <div class="maturity-stage-num">Stage 2</div>
+          <div class="maturity-stage-name">Aware</div>
+          <div class="maturity-stage-body">Consumption is visible. Basic attribution exists. Some model routing in place. Engineering teams optimizing individually.</div>
+        </div>
+        <div class="maturity-stage s3">
+          <div class="maturity-stage-num">Stage 3</div>
+          <div class="maturity-stage-name">Governed</div>
+          <div class="maturity-stage-body">Formal quotas, showback, and approved architectures. Literacy programs deployed. Cost is a managed input to AI investment decisions.</div>
+        </div>
+        <div class="maturity-stage s4">
+          <div class="maturity-stage-num">Stage 4</div>
+          <div class="maturity-stage-name">Optimized</div>
+          <div class="maturity-stage-body">Value-per-token is a board-level KPI. Routing, caching, and retrieval are continuously optimized. AI economics compound as adoption scales.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: CLOSING ══ -->
+<div class="section" id="s5">
+  <div id="closing-section" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;justify-content:center;">
+    <div class="closing-wrap">
+      <div class="section-eyebrow" style="color:var(--dl-green);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:1.5rem;text-align:center;">The Strategic Imperative</div>
+      <div class="closing-quote">
+        The organizations that win with AI will not be those that consume the most tokens. They will be those that generate the greatest <em>value per token.</em>
+      </div>
+      <div class="closing-sub">
+        Token optimization is not a cost-reduction exercise. It is an enterprise productivity strategy. Every architectural decision, governance practice, and user behavior shapes the return on your AI investment.
+      </div>
+      <div class="closing-pillars">
+        <div class="closing-pillar">
+          <div class="cp-num">30–60%</div>
+          <div class="cp-label">Cost reduction available through proactive token governance — without reducing AI capability</div>
+        </div>
+        <div class="closing-pillar">
+          <div class="cp-num">3 decisions</div>
+          <div class="cp-label">Model selection, context management, and retrieval quality account for the majority of avoidable spend</div>
+        </div>
+        <div class="closing-pillar">
+          <div class="cp-num">Compounding</div>
+          <div class="cp-label">Token efficiency compounds as AI adoption grows — establishing governance now creates structural advantage</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:2rem;margin-top:1rem;">
+        <div style="font-size:13px;color:#555;margin-bottom:1rem;">Next steps for Unilever</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:1rem;border-left:3px solid var(--dl-green);">
+            <div style="font-size:11px;color:var(--dl-green);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Week 1–2</div>
+            <div style="font-size:13px;color:#ccc;">Token consumption audit — baseline current spend by function and model tier</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:1rem;border-left:3px solid #aaa;">
+            <div style="font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Month 1</div>
+            <div style="font-size:13px;color:#ccc;">Routing and caching architecture design — highest-ROI engineering interventions</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:1rem;border-left:3px solid #555;">
+            <div style="font-size:11px;color:#555;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Quarter 1</div>
+            <div style="font-size:13px;color:#ccc;">Governance framework and AI literacy program — organizational efficiency at scale</div>
+          </div>
+        </div>
+      </div>
+      <div class="closing-brand">Deloitte AI Practice · Prepared for Unilever Global Leadership</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let current = 0;
+const sections = ['s0','s1','s2','s3','s4','s5'];
+const tabs = document.querySelectorAll('.nav-tab');
+const dots = document.querySelectorAll('.progress-dot');
+
+function goTo(idx) {
+  if (idx < 0 || idx >= sections.length) return;
+  document.getElementById(sections[current]).classList.remove('active');
+  tabs[current].classList.remove('active');
+  dots[current].classList.remove('active');
+  current = idx;
+  document.getElementById(sections[current]).classList.add('active');
+  tabs[current].classList.add('active');
+  dots[current].classList.add('active');
+  window.scrollTo(0,0);
+  if (current === 3) setTimeout(initSimChart, 100);
+}
+
+function toggleDriver(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.driver-card').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+
+function setLever(idx, btn) {
+  document.querySelectorAll('.lever-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.lever-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('lp' + idx).classList.add('active');
+}
+
+let simChartInst = null;
+
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '$' + Math.round(n / 1000) + 'K';
+  return '$' + Math.round(n);
+}
+
+function updateSim() {
+  const interactions = parseInt(document.getElementById('r-interactions').value);
+  const tokensPerInt = parseInt(document.getElementById('r-tokens').value);
+  const routingPct = parseInt(document.getElementById('r-routing').value) / 100;
+  const cachePct = parseInt(document.getElementById('r-cache').value) / 100;
+  const promptPct = parseInt(document.getElementById('r-prompt').value) / 100;
+  const batchPct = parseInt(document.getElementById('r-batch').value) / 100;
+  const rate = parseInt(document.getElementById('r-rate').value);
+
+  document.getElementById('v-interactions').textContent = interactions.toLocaleString();
+  document.getElementById('v-tokens').textContent = tokensPerInt.toLocaleString();
+  document.getElementById('v-routing').textContent = Math.round(routingPct * 100) + '%';
+  document.getElementById('v-cache').textContent = Math.round(cachePct * 100) + '%';
+  document.getElementById('v-prompt').textContent = Math.round(promptPct * 100) + '%';
+  document.getElementById('v-batch').textContent = Math.round(batchPct * 100) + '%';
+  document.getElementById('v-rate').textContent = '$' + rate;
+
+  const dailyTokens = interactions * tokensPerInt;
+  const annualTokensMillion = (dailyTokens * 365) / 1000000;
+  const baselineCost = annualTokensMillion * rate;
+
+  const routingSaving = baselineCost * routingPct * 0.75;
+  const cacheSaving = baselineCost * cachePct * 0.9;
+  const promptSaving = baselineCost * promptPct * 0.4;
+  const batchSaving = baselineCost * batchPct * 0.35;
+
+  const totalSaving = routingSaving + cacheSaving + promptSaving + batchSaving;
+  const optimizedCost = Math.max(baselineCost - totalSaving, 0);
+  const pct = baselineCost > 0 ? Math.round((totalSaving / baselineCost) * 100) : 0;
+
+  document.getElementById('out-baseline').textContent = fmt(baselineCost);
+  document.getElementById('out-baseline-ann').textContent = 'Annual cost (unoptimized)';
+  document.getElementById('out-optimized').textContent = fmt(optimizedCost);
+  document.getElementById('out-optimized-ann').textContent = 'Annual cost (optimized)';
+  document.getElementById('out-savings').textContent = fmt(totalSaving);
+  document.getElementById('out-pct').textContent = pct + '% reduction in total AI operating cost';
+
+  const breakdownItems = [
+    { id: 'routing', saving: routingSaving },
+    { id: 'cache', saving: cacheSaving },
+    { id: 'prompt', saving: promptSaving },
+    { id: 'batch', saving: batchSaving }
+  ];
+  breakdownItems.forEach(item => {
+    const pctItem = totalSaving > 0 ? Math.round((item.saving / totalSaving) * 100) : 0;
+    document.getElementById('bar-' + item.id).style.width = pctItem + '%';
+    document.getElementById('pct-' + item.id).textContent = fmt(item.saving);
+  });
+
+  if (simChartInst) {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    simChartInst.data.datasets[0].data = months.map(() => Math.round(baselineCost / 12));
+    simChartInst.data.datasets[1].data = months.map(() => Math.round(optimizedCost / 12));
+    simChartInst.update();
+  }
+}
+
+function initSimChart() {
+  if (simChartInst) { simChartInst.destroy(); simChartInst = null; }
+  const ctx = document.getElementById('simChart').getContext('2d');
+  simChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets: [
+        { label: 'Baseline', data: Array(12).fill(0), backgroundColor: '#E8E8E8', borderRadius: 3 },
+        { label: 'Optimized', data: Array(12).fill(0), backgroundColor: '#86BC25', borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#888' } },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: {
+            font: { size: 11 }, color: '#888',
+            callback: v => v >= 1000000 ? '$' + (v/1000000).toFixed(1) + 'M' : v >= 1000 ? '$' + Math.round(v/1000) + 'K' : '$' + v
+          }
+        }
+      }
+    }
+  });
+  updateSim();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(current + 1);
+  if (e.key === 'ArrowLeft') goTo(current - 1);
+});
+</script>
+</body>
+</html>
