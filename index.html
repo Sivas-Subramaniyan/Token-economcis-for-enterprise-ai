@@ -305,12 +305,79 @@
     transition: all 0.2s;
   }
   .s-nav-btn:hover { background: var(--dl-green); color: #1A1A1A; border-color: var(--dl-green); }
-  .progress-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: #555; cursor: pointer; transition: all 0.2s;
+  .dot-wrap { display: none; }
+
+  /* ── AGENT PORTFOLIO MATRIX ── */
+  .matrix-scene { display: grid; grid-template-columns: 28px 1fr; gap: 0; align-items: stretch; }
+  .matrix-y-axis { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 0 8px 36px 0; }
+  .matrix-y-label { font-size: 11px; font-weight: 600; color: var(--dl-gray); letter-spacing: 1.5px; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .matrix-y-tick-top { font-size: 10px; color: var(--dl-green); font-weight: 700; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 1px; text-transform: uppercase; }
+  .matrix-y-tick-bot { font-size: 10px; color: #aaa; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 1px; text-transform: uppercase; }
+  .matrix-right { display: flex; flex-direction: column; gap: 0; }
+  .matrix-grid {
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 10px; min-height: 480px; position: relative;
   }
-  .progress-dot.active { background: var(--dl-green); }
-  .dot-wrap { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 99; }
+  .matrix-x-labels { display: flex; justify-content: space-between; margin-top: 10px; padding: 0 2px; }
+  .matrix-x-label { font-size: 11px; font-weight: 600; color: var(--dl-green); letter-spacing: 1px; text-transform: uppercase; }
+  .matrix-x-label.right { color: #999; }
+  .mq {
+    border-radius: 12px; padding: 1.4rem 1.6rem;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .mq:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+  .mq-badge {
+    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; padding: 3px 10px; border-radius: 3px; margin-bottom: 10px;
+    width: fit-content;
+  }
+  .mq-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+  .mq-body { font-size: 13px; line-height: 1.6; }
+  .mq-ideal {
+    background: linear-gradient(140deg, #1E5F74 0%, #2980A0 100%);
+    border: 1px solid rgba(134,188,37,0.35); border-top: 3px solid var(--dl-green);
+  }
+  .mq-ideal .mq-badge { background: rgba(134,188,37,0.18); color: var(--dl-green); }
+  .mq-ideal .mq-title { color: #fff; }
+  .mq-ideal .mq-body { color: rgba(255,255,255,0.78); }
+  .mq-engineering {
+    background: linear-gradient(140deg, #1E5C2E 0%, #276B3A 100%);
+    border: 1px solid rgba(255,255,255,0.08); border-top: 3px solid #55C278;
+  }
+  .mq-engineering .mq-badge { background: rgba(85,194,120,0.18); color: #7DDBA0; }
+  .mq-engineering .mq-title { color: #fff; }
+  .mq-engineering .mq-body { color: rgba(255,255,255,0.72); }
+  .mq-business {
+    background: linear-gradient(140deg, #1A3D52 0%, #1E4F68 100%);
+    border: 1px solid rgba(255,255,255,0.06); border-top: 3px solid #6BAED6;
+  }
+  .mq-business .mq-badge { background: rgba(107,174,214,0.18); color: #8EC8E8; }
+  .mq-business .mq-title { color: #fff; }
+  .mq-business .mq-body { color: rgba(255,255,255,0.68); }
+  .mq-discard {
+    background: linear-gradient(140deg, #1C2B20 0%, #253329 100%);
+    border: 1px solid rgba(255,255,255,0.05); border-top: 3px solid #666;
+  }
+  .mq-discard .mq-badge { background: rgba(255,255,255,0.06); color: #888; }
+  .mq-discard .mq-title { color: #bbb; }
+  .mq-discard .mq-body { color: rgba(255,255,255,0.5); }
+  .mq-arrow {
+    position: absolute; pointer-events: none; opacity: 0.5;
+    font-size: 20px; color: rgba(255,255,255,0.8);
+  }
+  .mq-arrow-up { bottom: 12px; left: 50%; transform: translateX(-50%); }
+  .mq-arrow-left { right: 12px; top: 50%; transform: translateY(-50%); }
+  .mq-arrow-diag { position: absolute; pointer-events: none; top: 12px; right: 12px; opacity: 0.45; }
+  .matrix-axis-line-v {
+    position: absolute; left: calc(50% - 5px); top: 0; bottom: 0; width: 1px;
+    background: rgba(255,255,255,0.06); pointer-events: none; z-index: 1;
+  }
+  .matrix-axis-line-h {
+    position: absolute; top: calc(50% - 5px); left: 0; right: 0; height: 1px;
+    background: rgba(255,255,255,0.06); pointer-events: none; z-index: 1;
+  }
 </style>
 </head>
 <body>
@@ -328,22 +395,15 @@
     <button class="nav-tab active" onclick="goTo(0)">Overview</button>
     <button class="nav-tab" onclick="goTo(1)">Cost Drivers</button>
     <button class="nav-tab" onclick="goTo(2)">Levers</button>
-    <button class="nav-tab" onclick="goTo(3)">Simulator</button>
-    <button class="nav-tab" onclick="goTo(4)">Governance</button>
-    <button class="nav-tab" onclick="goTo(5)">Closing</button>
+    <button class="nav-tab" onclick="goTo(3)">Governance</button>
+    <button class="nav-tab" onclick="goTo(4)">Simulator</button>
+    <button class="nav-tab" onclick="goTo(5)">Agent Portfolio Matrix</button>
+    <button class="nav-tab" onclick="goTo(6)">Closing</button>
   </div>
-  <div class="nav-right">Unilever Leadership Briefing · 2025</div>
+  <div class="nav-right">Leadership Briefing · 2026</div>
 </nav>
 
-<!-- DOTS -->
-<div class="dot-wrap" id="dotWrap">
-  <div class="progress-dot active" onclick="goTo(0)"></div>
-  <div class="progress-dot" onclick="goTo(1)"></div>
-  <div class="progress-dot" onclick="goTo(2)"></div>
-  <div class="progress-dot" onclick="goTo(3)"></div>
-  <div class="progress-dot" onclick="goTo(4)"></div>
-  <div class="progress-dot" onclick="goTo(5)"></div>
-</div>
+
 
 <!-- ARROW NAV -->
 <div class="section-nav">
@@ -359,29 +419,39 @@
         <div class="hero-eyebrow">Enterprise AI Economics</div>
         <div class="hero-title">Token Cost<br>Is a Strategy<br><em>Problem.</em></div>
         <div class="hero-body">
-          As AI scales across Unilever's global operations, token consumption becomes one of the largest levers of operating efficiency — and competitive advantage.
+          As AI scales across an Enterprise's global operations, token consumption becomes one of the largest levers of operating efficiency — and competitive advantage.
         </div>
         <button class="hero-cta" onclick="goTo(1)">Explore the Framework &nbsp;&#8594;</button>
         <div class="hero-agenda">
           <div class="hero-agenda-title">Agenda</div>
-          <div class="agenda-item" onclick="goTo(1)">
+          <a class="agenda-item" href="Leaders-Learn-about-tokens.html" style="text-decoration:none;">
             <div class="agenda-num">01</div>
+            <div class="agenda-label">Token fundamentals for leaders</div>
+            <div class="agenda-arrow" style="color:var(--dl-green);">↗</div>
+          </a>
+          <div class="agenda-item" onclick="goTo(1)">
+            <div class="agenda-num">02</div>
             <div class="agenda-label">What drives token consumption</div>
             <div class="agenda-arrow">→</div>
           </div>
           <div class="agenda-item" onclick="goTo(2)">
-            <div class="agenda-num">02</div>
+            <div class="agenda-num">03</div>
             <div class="agenda-label">Strategic optimization levers</div>
             <div class="agenda-arrow">→</div>
           </div>
           <div class="agenda-item" onclick="goTo(3)">
-            <div class="agenda-num">03</div>
-            <div class="agenda-label">Live cost simulator</div>
+            <div class="agenda-num">04</div>
+            <div class="agenda-label">Governance &amp; maturity roadmap</div>
             <div class="agenda-arrow">→</div>
           </div>
           <div class="agenda-item" onclick="goTo(4)">
-            <div class="agenda-num">04</div>
-            <div class="agenda-label">Governance & maturity roadmap</div>
+            <div class="agenda-num">05</div>
+            <div class="agenda-label">Live cost simulator</div>
+            <div class="agenda-arrow">→</div>
+          </div>
+          <div class="agenda-item" onclick="goTo(5)">
+            <div class="agenda-num">06</div>
+            <div class="agenda-label">Agent portfolio prioritisation</div>
             <div class="agenda-arrow">→</div>
           </div>
         </div>
@@ -392,12 +462,12 @@
           <div class="hero-stat-label">Potential reduction in AI operating costs through proactive token governance</div>
         </div>
         <div class="hero-stat">
-          <div class="hero-stat-num">4×</div>
-          <div class="hero-stat-label">Average cost differential between frontier and small model execution on routine tasks</div>
+          <div class="hero-stat-num">100×</div>
+          <div class="hero-stat-label">Average cost differential between frontier and small model token costs</div>
         </div>
         <div class="hero-stat">
           <div class="hero-stat-num">60%+</div>
-          <div class="hero-stat-label">Of enterprise token spend traceable to 3 avoidable architectural decisions</div>
+          <div class="hero-stat-label">Of enterprise token spend traceable to architectural decisions</div>
         </div>
       </div>
     </div>
@@ -442,7 +512,7 @@
         <div class="driver-icon">📈</div>
         <div class="driver-title">Enterprise Scale Effects</div>
         <span class="driver-cost cost-med">Medium cost impact</span>
-        <div class="driver-body">Small inefficiencies become significant at scale. An extra 200 tokens per interaction is trivial per user. At 50,000 daily interactions across Unilever's global workforce, that is 10M excess tokens per day — a material cost with zero value delivered.</div>
+        <div class="driver-body">Small inefficiencies become significant at scale. An extra 200 tokens per interaction is trivial per user. At 50,000 daily interactions across an Enterprise global workforce, that is 10M excess tokens per day — a material cost with zero value delivered.</div>
         <div class="driver-question">"Do we understand token consumption patterns by business function?"</div>
       </div>
 
@@ -596,8 +666,8 @@
 <div class="section" id="s3">
   <div class="sim-wrap">
     <div class="section-header">
-      <div class="section-eyebrow">03 — Cost Simulator</div>
-      <div class="section-title">Model the impact on Unilever's AI spend</div>
+      <div class="section-eyebrow">04 — Cost Simulator</div>
+      <div class="section-title">Model the impact on Enterprise's AI spend</div>
       <div class="section-desc">Adjust the parameters below to see how architectural and governance decisions translate into real cost outcomes.</div>
     </div>
     <div class="sim-grid">
@@ -676,7 +746,7 @@
 <div class="section" id="s4">
   <div class="content-wrap">
     <div class="section-header">
-      <div class="section-eyebrow">04 — Governance</div>
+      <div class="section-eyebrow">03 — Governance</div>
       <div class="section-title">Treating tokens as an enterprise resource</div>
       <div class="section-desc">Long-term optimization requires organizational discipline. Technology alone is insufficient — governance structures ensure efficiency compounds over time.</div>
     </div>
@@ -755,8 +825,74 @@
   </div>
 </div>
 
-<!-- ══ SECTION 5: CLOSING ══ -->
+<!-- ══ SECTION 5: AGENT PORTFOLIO MATRIX ══ -->
 <div class="section" id="s5">
+  <div class="content-wrap">
+    <div class="section-header">
+      <div class="section-eyebrow">05 — Agent Portfolio Matrix</div>
+      <div class="section-title">Where does each AI agent belong?</div>
+      <div class="section-desc">Not every agent is ready to scale — and not every agent should. Map your AI initiatives across token cost efficiency and business outcome attribution to identify the right strategic response for each.</div>
+    </div>
+    <div class="matrix-scene">
+      <div class="matrix-y-axis">
+        <div class="matrix-y-tick-top">High</div>
+        <div class="matrix-y-label">Outcome Attribution</div>
+        <div class="matrix-y-tick-bot">Low</div>
+      </div>
+      <div class="matrix-right">
+        <div class="matrix-grid">
+          <div class="matrix-axis-line-v"></div>
+          <div class="matrix-axis-line-h"></div>
+
+          <!-- Q1: Top-left — Ideal -->
+          <div class="mq mq-ideal">
+            <div class="mq-badge">✦ Ideal — Scale &amp; Transform</div>
+            <div class="mq-title">Token economics are working.<br>Outcomes are clear.</div>
+            <div class="mq-body">These agents have earned the right to scale. Token costs are in check, business outcomes are attributable, and the unit economics compound with adoption. Invest in expansion, elevate to enterprise infrastructure, and treat these as sources of structural competitive advantage.</div>
+            <div class="mq-arrow mq-arrow-left">←</div>
+            <div class="mq-arrow mq-arrow-up">↑</div>
+          </div>
+
+          <!-- Q2: Top-right — Engineering -->
+          <div class="mq mq-engineering">
+            <div class="mq-badge">⚙ Requires Engineering Action</div>
+            <div class="mq-title">High value present.<br>Costs are undermining the economics.</div>
+            <div class="mq-body">Business outcomes are demonstrably real, but token costs are eroding the return. Identify the engineering levers — intelligent routing, multi-layer caching, retrieval precision — to bring unit economics into positive territory and unlock the compounding returns this agent has already earned.</div>
+            <div class="mq-arrow mq-arrow-left">←</div>
+          </div>
+
+          <!-- Q3: Bottom-left — Business -->
+          <div class="mq mq-business">
+            <div class="mq-badge">◎ Requires Business Leverage</div>
+            <div class="mq-title">Technically efficient.<br>Business case is still forming.</div>
+            <div class="mq-body">The engineering is sound and token costs are manageable, but the application lacks the business specificity needed to generate attributable outcomes. Sharpen the scope, align ownership to a concrete value driver, and define success criteria before investing further in scale.</div>
+            <div class="mq-arrow mq-arrow-up">↑</div>
+          </div>
+
+          <!-- Q4: Bottom-right — Discard -->
+          <div class="mq mq-discard">
+            <div class="mq-badge">✕ Discard</div>
+            <div class="mq-title">Neither efficient<br>nor outcome-attributed.</div>
+            <div class="mq-body">Token costs are high, business outcomes are unclear, and there is no identifiable path to value. Continuing to invest extends sunk-cost risk. Discontinue, fundamentally redesign the problem framing, or reallocate resources toward initiatives with a clearer economics story.</div>
+            <div class="mq-arrow-diag">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+                <path d="M36 12 L12 36" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                <path d="M36 12 L24 13.5 M36 12 L34.5 24" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="matrix-x-labels">
+          <div class="matrix-x-label">← Low Token Costs</div>
+          <div class="matrix-x-label right">High Token Costs →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: CLOSING ══ -->
+<div class="section" id="s6">
   <div id="closing-section" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;justify-content:center;">
     <div class="closing-wrap">
       <div class="section-eyebrow" style="color:var(--dl-green);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:1.5rem;text-align:center;">The Strategic Imperative</div>
@@ -781,7 +917,7 @@
         </div>
       </div>
       <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:2rem;margin-top:1rem;">
-        <div style="font-size:13px;color:#555;margin-bottom:1rem;">Next steps for Unilever</div>
+        <div style="font-size:13px;color:#555;margin-bottom:1rem;">Next steps for Enterprise</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
           <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:1rem;border-left:3px solid var(--dl-green);">
             <div style="font-size:11px;color:var(--dl-green);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Week 1–2</div>
@@ -797,28 +933,25 @@
           </div>
         </div>
       </div>
-      <div class="closing-brand">Deloitte AI Practice · Prepared for Unilever Global Leadership</div>
+      <div class="closing-brand">Deloitte AI Practice · Prepared for Global Leadership Expertise</div>
     </div>
   </div>
 </div>
 
 <script>
 let current = 0;
-const sections = ['s0','s1','s2','s3','s4','s5'];
+const sections = ['s0','s1','s2','s4','s3','s5','s6'];
 const tabs = document.querySelectorAll('.nav-tab');
-const dots = document.querySelectorAll('.progress-dot');
 
 function goTo(idx) {
   if (idx < 0 || idx >= sections.length) return;
   document.getElementById(sections[current]).classList.remove('active');
   tabs[current].classList.remove('active');
-  dots[current].classList.remove('active');
   current = idx;
   document.getElementById(sections[current]).classList.add('active');
   tabs[current].classList.add('active');
-  dots[current].classList.add('active');
   window.scrollTo(0,0);
-  if (current === 3) setTimeout(initSimChart, 100);
+  if (current === 4) setTimeout(initSimChart, 100);
 }
 
 function toggleDriver(el) {
@@ -863,13 +996,27 @@ function updateSim() {
   const annualTokensMillion = (dailyTokens * 365) / 1000000;
   const baselineCost = annualTokensMillion * rate;
 
-  const routingSaving = baselineCost * routingPct * 0.75;
-  const cacheSaving = baselineCost * cachePct * 0.9;
-  const promptSaving = baselineCost * promptPct * 0.4;
-  const batchSaving = baselineCost * batchPct * 0.35;
+  // Sequential model: levers are applied in pipeline order.
+  // Cache is checked first (eliminates the query entirely — 90% cost saving on hits,
+  //   the 0.10 residual covers cache infrastructure overhead).
+  // Routing applies to cache misses only — of those, routingPct are redirected to
+  //   cheaper models, saving ~75% of their cost (frontier ~$15/M → small ~$0.15/M).
+  // Prompt optimisation applies to all queries that execute, reducing token volume;
+  //   promptPct × 0.40 captures coverage × average token reduction rate.
+  // Batch discount applies last as a pricing mechanism on eligible workloads (35%
+  //   is the midpoint of the 20–50% off-peak batch rates cited by major providers).
+  // Because each lever operates on the residual cost left by the prior lever,
+  // total savings are always bounded and can never exceed the baseline.
+  const afterCache    = baselineCost * (1 - cachePct   * 0.90);
+  const afterRouting  = afterCache   * (1 - routingPct * 0.75);
+  const afterPrompt   = afterRouting * (1 - promptPct  * 0.40);
+  const optimizedCost = afterPrompt  * (1 - batchPct   * 0.35);
 
-  const totalSaving = routingSaving + cacheSaving + promptSaving + batchSaving;
-  const optimizedCost = Math.max(baselineCost - totalSaving, 0);
+  const cacheSaving   = baselineCost - afterCache;
+  const routingSaving = afterCache   - afterRouting;
+  const promptSaving  = afterRouting - afterPrompt;
+  const batchSaving   = afterPrompt  - optimizedCost;
+  const totalSaving   = baselineCost - optimizedCost;
   const pct = baselineCost > 0 ? Math.round((totalSaving / baselineCost) * 100) : 0;
 
   document.getElementById('out-baseline').textContent = fmt(baselineCost);
